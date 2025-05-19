@@ -17,5 +17,3 @@ Pull-Requests und Vorschläge sind jederzeit willkommen.
 ## ToDos
 
 - GUI-Oberfläche
-- Kundenverwaltung
-- Rechnungshistorie
