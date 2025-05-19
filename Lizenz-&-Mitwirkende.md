@@ -7,7 +7,6 @@ Dieses Projekt steht unter der **MIT-Lizenz**.
 ## Autor
 
 - **Jan Erbert**  
-  Webentwickler & Automatisierungsexperte  
   [jan-erbert.de](https://www.jan-erbert.de)
 
 ## Mitwirken
