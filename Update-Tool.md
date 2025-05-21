@@ -1,18 +1,35 @@
-# Update-Tool
+# 🔄 Update-Tool
 
-Das optionale Skript `update_tool.py` ermöglicht:
+Das Update-Tool `tools/update_tool.py` prüft automatisch, ob eine neue Version auf GitHub verfügbar ist, und lädt diese bei Bedarf herunter und installiert sie.
 
-- Download neuer Versionen vom Repository
-- Anzeige der aktuellen Versionsnummer
-- Automatische Selbstaktualisierung
+---
 
-## Nutzung
+## 🚀 Funktionen
+
+- ✅ Vergleicht lokale Version (aus `version.py`) mit der aktuellsten GitHub-Release-Version
+- 🔽 Lädt das ZIP-Archiv vom Release herunter
+- ♻️ Entpackt und ersetzt nur relevante Dateien (z. B. `main.py`, `vorlagen/*.html`, `requirements.txt`)
+- 🛡️ Belässt persönliche Dateien wie `daten.json`, `stunden/`, `verlauf-*.json`, `environment.env` unangetastet
+- 📦 Automatische Versionserkennung und Konsolen-Feedback
+
+---
+
+## ▶️ Nutzung
 
 ```bash
-python update_tool.py
+python tools/update_tool.py
 ```
 
-## Geplante Erweiterungen
+> Eine Internetverbindung ist erforderlich.
 
-- Einbindung des Update-Tools direkt im Hauptskript
-- Backup-Funktion vor Updates
+---
+
+## ⚠️ Hinweise
+
+- Persönliche oder sensible Dateien werden **nicht** überschrieben.
+- Templates (`mail_template.html`, `rechnung_template.html`) werden **nur ersetzt**, wenn du es bestätigst.
+- Bei lokalen Änderungen an z. B. `main.py` solltest du vor dem Update ein Backup erstellen.
+
+---
+
+Weiter zu: [🗂️ Archivierung von Rechnungen](./Archivierung)
