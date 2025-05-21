@@ -93,3 +93,5 @@ Diese Datei enthält alle Kunden und deren individuelle Abrechnungsdaten.
 ```
 
 📌 Hinweis: Du kannst neue Kunden auch interaktiv mit dem Tool `tools/kunden_anlegen.py` erstellen.
+
+Weiter zu: [🧾 Rechnungsgenerierung](./Rechnungsgenerierung)
