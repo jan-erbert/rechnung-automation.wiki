@@ -1,12 +1,18 @@
-# Konfigurationsdateien
+# ⚙️ Konfigurationsdateien
 
-## `config/konfiguration.json`
+In diesem Abschnitt werden alle Konfigurationsdateien beschrieben, die für das Rechnungssystem erforderlich oder optional sind.
 
-Legt fest:
-- Absenderinformationen
-- Steuerstatus (z. B. Kleinunternehmerregelung)
-- Standard-Mailtext
-- Formatoptionen
+---
+
+## 📁 `data/konfiguration.json`
+
+Diese Datei enthält alle **gesetzlich vorgeschriebenen Pflichtangaben** gemäß § 14 UStG für die Rechnungsstellung sowie technische Einstellungen.
+
+### Enthält:
+- 🧾 Absenderdaten (Name, Adresse, Telefon, E-Mail)
+- 🏦 Bankverbindung (IBAN, BIC, Kontoinhaber)
+- ⚖️ Steuerliche Angaben (Steuernummer, Finanzamt, MwSt-Satz oder Kleinunternehmerregelung)
+- 📧 Optional: BCC-Adresse für Archivierung per Mail
 
 ### Beispiel:
 ```json
@@ -39,12 +45,19 @@ Legt fest:
 }
 ```
 
-## `data/daten.json`
+---
 
-Hier werden alle Rechnungsdaten eingetragen: Kunde, Leistungen, Nummern etc.
+## 🧾 `data/daten.json`
 
-Beispiel:
-```jsonc
+Diese Datei enthält alle Kunden und deren individuelle Abrechnungsdaten.
+
+### Enthält:
+- Kundenstammdaten (Name, Firma, Adresse, E-Mail)
+- Leistungsbeschreibung, Betrag, Abrechnungseinheit
+- Optionale Felder für Zyklus, Einmaligkeit, Archivpfad, Präfix etc.
+
+### Beispiel:
+```json
 [
   {
     "name": "Herr Mustermann",
@@ -54,16 +67,14 @@ Beispiel:
     "plz": "12345",
     "ort": "Musterstadt",
     "webseite": "www.musterfirma.de",
-    "rechnungsnummer": "MF",                 // optionaler Präfix
-    "rechnungsdatum": "07.05.2025",          // optional, sonst automatisch -> empfehlung: weglassen!
-    "faelligkeit": "14",                     // optional (Tage), Standard: 14
-    "abrechnungszyklus": 6,                  // optional, in Monaten (Standard: 1)
-    "letzte_rechnung": "2026-12",            // optional, Datum der letzten Rechnung welche erstellt werden darf im Format YYYY-MM
-    // "einmalig": true,                     // optional – setzt den Modus auf „einmalige Rechnung“ Standard: false
+    "rechnungsnummer": "MF",
+    "rechnungsdatum": "07.05.2025",
+    "faelligkeit": "14",
+    "abrechnungszyklus": 6,
+    "letzte_rechnung": "2026-12",
     "hauptleistung": {
       "beschreibung": "Individuelle Beratung",
-      "einheit": "Stunde",                   // optional, "Stunde" oder "Monat" oder "pauschal" -> Standard: Monat
-      //                                     // Für Stundenabrechnung: erstelle Dateien im Format stunden_YYYY_MM.json (siehe README)
+      "einheit": "Stunde",
       "betrag": "75,00"
     },
     "weitere_leistungen": [
@@ -76,7 +87,9 @@ Beispiel:
         "preis": "Inklusive"
       }
     ],
-    "archiv_pfad": "C:/Users/DEINNAME/Desktop/test Archiv" //Speicherort für das generierte PDF
+    "archiv_pfad": "C:/Users/DEINNAME/Desktop/test Archiv"
   }
 ]
 ```
+
+📌 Hinweis: Du kannst neue Kunden auch interaktiv mit dem Tool `tools/kunden_anlegen.py` erstellen.
