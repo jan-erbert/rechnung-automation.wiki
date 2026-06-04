@@ -1,12 +1,12 @@
-# 📧 Mailversand & BCC
+# Mailversand & BCC
 
-Nach der Generierung wird die Rechnung automatisch per E-Mail an den Kunden versendet – als professionell gestaltete HTML-Mail mit PDF-Anhang.
+Nach der PDF-Erzeugung versendet das Tool die Rechnung per SMTP als HTML-Mail mit PDF-Anhang.
 
 ---
 
-## ✅ Voraussetzungen
+## SMTP-Konfiguration
 
-- **SMTP-Zugangsdaten** müssen in `data/environment.env` hinterlegt sein:
+Die SMTP-Zugangsdaten stehen in `.env` im Projektroot:
 
 ```env
 MAIL_SERVER=smtp.example.com
@@ -15,49 +15,59 @@ MAIL_USER=deine@email.de
 MAIL_PASS=dein_passwort
 ```
 
-- Das HTML-Template `vorlagen/mail_template.html` muss existieren (wird bei Setup automatisch erstellt oder aktualisiert).
+Diese Datei enthält sensible Zugangsdaten und wird nicht versioniert.
 
 ---
 
-## 📤 Versanddetails
+## BCC
 
-- Die PDF-Rechnung wird als Anhang mit einem aussagekräftigen Namen versendet, z. B.:
-  `Rechnung_musterfirma_05-2025.pdf`
-- Die **BCC-Adresse** aus `konfiguration.json` wird automatisch hinzugefügt, wenn angegeben:
-  ```json
-  "mail": {
-    "bcc": "archiv@example.com"
-  }
-  ```
+Eine optionale BCC-Adresse wird in `data/konfiguration.json` gepflegt:
 
-⚠️ Hinweis: Für Unternehmen besteht nach § 14 UStG eine Pflicht zur Aufbewahrung elektronischer Rechnungen – BCC kann hier zur Archivierung genutzt werden.
+```json
+"mail": {
+  "bcc": "rechnung@mustermann.de"
+}
+```
 
----
-
-## 🔄 Platzhalter im Mail-Template
-
-Du kannst folgende Platzhalter im HTML-Template `mail_template.html` verwenden:
-
-| Platzhalter            | Beschreibung                      |
-|------------------------|-----------------------------------|
-| `{{ name }}`           | Name des Kunden                   |
-| `{{ firma }}`          | Firmenname                        |
-| `{{ rechnungsnummer }}`| Automatisch generierte Nummer     |
-| `{{ rechnungsdatum }}` | Datum der Rechnung                |
-| `{{ faelligkeit }}`    | Zahlungsziel                      |
-| `{{ logo_base64 }}`    | Eingebettetes Logo (Base64)       |
-| `{{ leistungen }}`     | Liste der Leistungszeilen         |
-| `{{ brutto_betrag }}`  | Gesamtbetrag inkl. MwSt.          |
+Wenn der Wert gesetzt ist, wird die Adresse automatisch als BCC-Empfänger hinzugefügt. Das kann für eigene Ablage oder Mailarchivierung hilfreich sein.
 
 ---
 
-## ❌ Fehlerbehandlung
+## Mail-Template
 
-Wenn der Mailversand scheitert (z. B. wegen falscher SMTP-Daten oder fehlender Internetverbindung):
+Das Mail-HTML liegt in:
 
-- Die Rechnung wird **trotzdem lokal erstellt** und gespeichert.
-- Der Fehler wird mit vollständiger Info in der Konsole ausgegeben.
+```text
+vorlagen/mail_template.html
+```
+
+Wichtige Platzhalter:
+
+| Platzhalter | Beschreibung |
+| --- | --- |
+| `{{ name }}` | Name oder Ansprechpartner des Kunden |
+| `{{ firma }}` | Firma des Kunden |
+| `{{ rechnungsnummer }}` | generierte Rechnungsnummer |
+| `{{ rechnungsdatum }}` | Rechnungsdatum |
+| `{{ faelligkeit }}` | Zahlungsziel |
+| `{{ leistungen }}` | Leistungspositionen |
+| `{{ brutto_betrag }}` | Gesamtbetrag |
+| `{{ logo_base64 }}` | optional eingebettetes Logo |
 
 ---
 
-Weiter zu: [🎨 PDF-Layout & Vorlagen](./PDF-Layout-&-Gestaltung)
+## Fehler beim Versand
+
+Typische Ursachen:
+
+- falscher SMTP-Server
+- falscher Port
+- falsche Zugangsdaten
+- fehlende Internetverbindung
+- blockierter SMTP-Zugriff durch den Anbieter
+
+Fehler werden im Lauf geloggt. Bei aktivem Logging stehen Details zusätzlich in `logs/rechnung-YYYYMMDD-HHMMSS.log`.
+
+---
+
+Weiter zu [PDF-Layout & Vorlagen](./PDF-Layout-&-Gestaltung).
