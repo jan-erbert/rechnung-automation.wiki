@@ -1,47 +1,79 @@
-# 🧯 Fehlerbehandlung
+# Fehlerbehandlung
 
-Das Skript überprüft viele typische Problemquellen bereits zur Laufzeit und bricht den Prozess bei kritischen Fehlern sicher ab.
-
----
-
-## 🔍 Automatische Prüfungen
-
-Vor und während der Rechnungserstellung werden u. a. folgende Punkte validiert:
-
-- Pflichtfelder in `konfiguration.json` und `daten.json`
-- Format der Beträge (z. B. „49,99“ statt „49.99“ oder ungültige Zeichen)
-- Gültigkeit von E-Mail-Adressen (einfache Plausibilitätsprüfung)
-- SMTP-Verbindung (Erreichbarkeit & Login)
-- Existenz und Schreibrechte des Archivpfads
-- Vorhandensein und Lesbarkeit von `stunden_YYYY_MM.json` bei Stundenabrechnung
+Das Projekt prüft typische Fehlerquellen an mehreren Stellen: vor dem Lauf mit `tools/check_setup.py` und während der Rechnungsgenerierung über Validierungen und Logging.
 
 ---
 
-## 📣 Fehlerausgabe
+## Setup-Check
 
-- Alle Fehler werden klar und farblich markiert in der Konsole ausgegeben.
-- Bei schwerwiegenden Fehlern (z. B. beschädigte JSON-Dateien) wird ein Wiederherstellungsdialog angeboten.
-- Bei Problemen mit dem Mailversand wird die PDF trotzdem lokal erstellt und gespeichert.
+Vor produktiven Läufen empfohlen:
 
----
+```bash
+python tools/check_setup.py
+```
 
-## 🪵 Logging (geplant)
+Der Check prüft unter anderem:
 
-- In einer zukünftigen Version wird eine Fehler-Logdatei (z. B. `log/error.log`) automatisch angelegt.
-- Dort sollen technische Details, Zeitstempel und betroffene Kundeneinträge nachvollziehbar gespeichert werden.
+- `.env` vorhanden und Pflichtkeys gesetzt
+- `MAIL_PORT` numerisch
+- `config/settings.yaml` gültig
+- PDF-Engine korrekt konfiguriert
+- WeasyPrint importierbar
+- `data/konfiguration.json` strukturell vollständig
+- `data/daten.json` gültig und als Liste aufgebaut
+- Templates vorhanden
+- Archivpfade als Warnung, falls sie noch nicht existieren
 
----
-
-## ⚠️ Typische Fehlerquellen
-
-| Fehlerursache                      | Beschreibung                                              |
-|-----------------------------------|-----------------------------------------------------------|
-| Fehlende Felder in `konfiguration.json` | Z. B. keine Steuernummer oder unvollständige Adresse       |
-| Fehlerhafte Betragsangaben        | z. B. „49,9a“ statt „49,99“                               |
-| Leere oder fehlerhafte Stundenliste | Datei fehlt oder enthält ungültige Werte                 |
-| E-Mail-Adresse falsch formatiert  | z. B. `kunde@` oder Leerzeichen enthalten                |
-| Kein Zugriff auf Archivpfad       | z. B. wegen fehlender Rechte oder ungültigem Pfad        |
+Der Check gibt keine `.env`-Werte und keine Kundendaten aus.
 
 ---
 
-Weiter zu: [📜 Lizenz & Mitwirkende](./Lizenz-&-Mitwirkende)
+## Laufzeitfehler
+
+Während eines Rechnungslaufs werden relevante Ereignisse geloggt. Bei aktivem Logging steht die Logdatei unter:
+
+```text
+logs/rechnung-YYYYMMDD-HHMMSS.log
+```
+
+Typische Fehlerquellen:
+
+| Fehlerursache | Wirkung |
+| --- | --- |
+| fehlende `.env` | Mailkonfiguration kann nicht geladen werden |
+| ungültiger SMTP-Port | Abbruch beim Laden der Mailkonfiguration |
+| fehlende Pflichtfelder in `konfiguration.json` | fehlerhafte oder unvollständige Rechnungsdaten |
+| ungültiges JSON in `daten.json` oder Verlauf | Abbruch oder Rückfragedialog im interaktiven Modus |
+| fehlende Stundenlisten | Rückfrage im interaktiven Modus, 0 Stunden im Cronmodus |
+| SMTP-Fehler | Versand schlägt fehl und wird geloggt |
+| Archivpfad nicht schreibbar | Archivierung schlägt fehl und wird geloggt |
+
+---
+
+## Interaktiver Modus
+
+Der normale Start kann bei bestimmten Problemen Rückfragen stellen, z. B. bei defekten Verlaufsdateien oder fehlenden Stunden.
+
+Start:
+
+```bash
+python src/main.py
+```
+
+oder über das passende Startskript.
+
+---
+
+## Nicht-interaktiver Modus
+
+Der Cronmodus wartet nie auf Eingaben:
+
+```bash
+./rechnung_cron.sh
+```
+
+Wenn ein Problem nicht automatisch lösbar ist, wird der Lauf mit Fehlermeldung beendet. Das ist für Serverbetrieb gewollt.
+
+---
+
+Weiter zu [Lizenz & Mitwirkende](./Lizenz-&-Mitwirkende).
