@@ -1,49 +1,89 @@
-# 🎨 PDF-Layout & Vorlagen
+# PDF-Layout & Vorlagen
 
-Die generierte Rechnung im PDF-Format orientiert sich optisch an einem klassischen Geschäftsbrief – modern, strukturiert und klar lesbar.
-
----
-
-## 📄 Aufbau der Rechnung (PDF)
-
-- **Oben links:** Absenderadresse in kleiner Schrift
-- **Darunter:** Empfängeradresse wie bei einem Fensterumschlag
-- **Oben mittig (links):** Firmenname groß + Unterzeile (z. B. „Web Development“)
-- **Oben rechts:** Grauer Block mit Logo + Kontaktdaten (Telefon, E-Mail, Website)
-- **Hauptbereich:**
-  - Titel „Rechnung“ (fett)
-  - Rechnungsnummer, -datum, Abrechnungszeitraum
-  - Leistungsübersicht mit Beschreibung und Beträgen
-  - Optional: Zwischensumme, MwSt-Zeile und Gesamtbetrag
-- **Unten:** Hinweis auf Steuerregelung + Zahlungsziel
-- **Fußzeile:** Vier Spalten mit Unternehmensinfo, Bankverbindung, IBAN/BIC, Steuerdaten
+Die Rechnung wird aus einer HTML-Vorlage gerendert und mit WeasyPrint als PDF erzeugt.
 
 ---
 
-## 🖌️ Stil & Gestaltung
+## PDF-Engine
 
-- Schriftart: systemabhängig (z. B. sans-serif), optional Open Sans
-- Farben: neutral (Blau/Grau), dezent hervorgehoben
-- Logo: wird automatisch eingebettet, falls `img/logo.png` vorhanden ist
-- Einheitliche Gestaltung über CSS innerhalb der HTML-Vorlage
+Aktuell wird ausschließlich WeasyPrint verwendet:
 
----
+```yaml
+pdf:
+  engine: weasyprint
+```
 
-## 🧩 Vorlage bearbeiten
-
-Das PDF wird mit `wkhtmltopdf` aus einer HTML-Datei erzeugt.  
-Du kannst sie frei anpassen:
-
-📄 `vorlagen/rechnung_template.html`
-
-Dort kannst du:
-- Farben und Schriftarten ändern
-- Tabellenstruktur anpassen
-- Zusätzliche Felder ergänzen
-- Fußzeile mit weiteren Daten erweitern
-
-> Vorsicht: Platzhalter wie `{{ rechnungsnummer }}`, `{{ leistungen }}` und `{{ brutto_betrag }}` müssen erhalten bleiben.
+`wkhtmltopdf` und `pdfkit` werden nicht mehr unterstützt.
 
 ---
 
-Weiter zu: [🔄 Update-Tool](./Update-Tool)
+## Rechnungsvorlage
+
+Die produktive Vorlage liegt hier:
+
+```text
+vorlagen/rechnung_template.html
+```
+
+Eine Sample-Version liegt hier:
+
+```text
+sample/rechnung_template.sample.html
+```
+
+---
+
+## Aufbau der Rechnung
+
+- Absender- und Empfängerbereich
+- Rechnungsnummer, Rechnungsdatum und Fälligkeit
+- optionaler Abrechnungszeitraum
+- Leistungsübersicht
+- Netto-/Steuer-/Bruttobeträge
+- Hinweis zur Kleinunternehmerregelung, falls aktiv
+- Fußbereich mit Unternehmensdaten, Bankdaten und W-IdNr.
+
+---
+
+## Logo
+
+Wenn vorhanden, wird das Logo aus folgendem Pfad eingebettet:
+
+```text
+img/logo.png
+```
+
+Fehlt das Logo, wird die Rechnung ohne Logo erzeugt. Das ist kein kritischer Fehler.
+
+---
+
+## Platzhalter
+
+Wichtige Platzhalter in der Vorlage:
+
+| Platzhalter | Beschreibung |
+| --- | --- |
+| `{{ rechnungsnummer }}` | Rechnungsnummer |
+| `{{ rechnungsdatum }}` | Rechnungsdatum |
+| `{{ faelligkeit }}` | Fälligkeitsdatum |
+| `{{ abrechnungszeitraum }}` | Abgerechneter Zeitraum |
+| `{{ leistungen }}` | Leistungspositionen |
+| `{{ netto_betrag }}` | Nettobetrag |
+| `{{ steuerbetrag }}` | Steuerbetrag |
+| `{{ brutto_betrag }}` | Gesamtbetrag |
+| `{{ absender }}` | eigene Absenderdaten |
+| `{{ bank }}` | Bankdaten |
+| `{{ finanzen }}` | Steuerdaten inklusive `wirtschafts_id` |
+
+---
+
+## Hinweise zur Anpassung
+
+- HTML und CSS können direkt in der Vorlage angepasst werden.
+- Platzhalter sollten nicht entfernt werden, wenn sie vom Code erwartet werden.
+- Änderungen am Layout sollten mit einem echten PDF-Test geprüft werden.
+- Für WeasyPrint sind saubere CSS-Regeln wichtig, besonders bei Seitenrändern und Fußbereichen.
+
+---
+
+Weiter zu [Updates](./Update-Tool).
