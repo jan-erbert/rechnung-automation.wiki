@@ -1,15 +1,21 @@
-# 🛠️ Setup & Installation
+# Setup & Installation
 
-## ✅ Voraussetzungen
-
-- Python 3.10 oder neuer
-- Internetverbindung (für Mailversand und Installation)
-- PDF-Generator: `wkhtmltopdf` (liegt bereits im Ordner `bin/` für Windows)
-- Optional: Git (für Klonen des Repositories)
+Diese Seite beschreibt die Einrichtung des Projekts auf Windows und Linux.
 
 ---
 
-## 📥 Repository klonen
+## Voraussetzungen
+
+- Python 3.10 oder neuer
+- Internetverbindung für die Paketinstallation und den späteren SMTP-Mailversand
+- Git, wenn das Repository per `git clone` bezogen wird
+- Für die PDF-Erzeugung wird WeasyPrint verwendet
+
+Unter Linux können je nach Distribution zusätzliche Systembibliotheken oder Fonts für WeasyPrint nötig sein. Die Python-Abhängigkeiten werden über `install/requirements.txt` installiert.
+
+---
+
+## Repository klonen
 
 ```bash
 git clone https://github.com/jan-erbert/rechnung-automation.git
@@ -18,42 +24,85 @@ cd rechnung-automation
 
 ---
 
-## ⚙️ Einrichtungsvarianten
+## Windows
 
-### 🪟 Windows (PowerShell oder CMD)
+Die Einrichtung erfolgt über PowerShell:
 
 ```powershell
-install\install.ps1
-```
-oder alternativ:
-
-```cmd
-install\install.bat
+.\install\install.ps1
 ```
 
-➡️ Erstellt automatisch `.venv`, installiert alle Pakete und fragt dich nach allen gesetzlich erforderlichen Daten (Name, Adresse, Steuernummer etc.).  
-Am Ende wird eine Desktop-Verknüpfung für den Schnellstart eingerichtet.
+Das Skript:
+
+- erstellt `.venv`, falls noch nicht vorhanden
+- installiert die Runtime-Abhängigkeiten aus `install/requirements.txt`
+- erstellt `.env`, falls noch nicht vorhanden
+- erstellt `data/konfiguration.json`, falls noch nicht vorhanden
+- fragt die eigenen Rechnungsdaten inklusive W-IdNr. ab
+- erstellt eine Desktop-Verknüpfung auf `rechnung_generieren.ps1`
+
+Gestartet wird später mit:
+
+```powershell
+.\rechnung_generieren.ps1
+```
 
 ---
 
-### 🐧 Linux / 🍏 macOS (Bash)
+## Linux
+
+Die Einrichtung erfolgt über das Shell-Skript:
 
 ```bash
-sh install/install.sh
+./install/install.sh
 ```
 
-➡️ Führt dieselben Schritte durch wie unter Windows – inklusive validierter Konfigurationsabfrage und `.venv`-Erstellung.
+Das Skript:
+
+- erstellt `.venv`, falls noch nicht vorhanden
+- installiert die Runtime-Abhängigkeiten aus `install/requirements.txt`
+- erstellt `.env`, falls noch nicht vorhanden
+- erstellt `data/konfiguration.json`, falls noch nicht vorhanden
+- fragt die eigenen Rechnungsdaten inklusive W-IdNr. ab
+- bereitet den Shell-Start vor
+
+Gestartet wird später mit:
+
+```bash
+./rechnung_generieren.sh
+```
 
 ---
 
-## 📦 Inhalt des Setups
+## Setup prüfen
 
-- Aktiviert virtuelle Umgebung `.venv`
-- Installiert Abhängigkeiten aus `requirements.txt`
-- Erzeugt die Datei `data/konfiguration.json` mit deinen Angaben
-- Legt Beispieldateien an (`daten.json`, `environment.env`)
-- Prüft auf fehlende Verzeichnisse und legt sie an
+Nach der Einrichtung sollte der ungefährliche Setup-Check ausgeführt werden:
+
+```bash
+python tools/check_setup.py
+```
+
+Der Check erzeugt keine Rechnungen, keine PDFs und keine E-Mails. Er prüft nur, ob die erwarteten Dateien und Pflichtfelder vorhanden sind.
 
 ---
 
-📌 Weiter zu [⚙️ Konfiguration & Pflichtfelder](./Konfigurationsdateien)
+## Entwickler-Abhängigkeiten
+
+Nur für Entwicklung und statische Prüfungen:
+
+```bash
+source .venv/bin/activate
+python -m pip install -r install/requirements-dev.txt
+```
+
+Empfohlene Prüfungen:
+
+```bash
+python -m black --check src tools tests
+python -m flake8 src tools tests --jobs 1
+python -m pytest
+```
+
+---
+
+Weiter zu [Konfigurationsdateien](./Konfigurationsdateien).
