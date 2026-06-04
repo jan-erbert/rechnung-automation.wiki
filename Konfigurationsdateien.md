@@ -1,20 +1,63 @@
-# ⚙️ Konfigurationsdateien
+# Konfigurationsdateien
 
-In diesem Abschnitt werden alle Konfigurationsdateien beschrieben, die für das Rechnungssystem erforderlich oder optional sind.
+Das Projekt trennt bewusst zwischen nicht-sensitiven Projekteinstellungen, lokalen Zugangsdaten und fachlichen Rechnungsdaten.
 
 ---
 
-## 📁 `data/konfiguration.json`
+## `config/settings.yaml`
 
-Diese Datei enthält alle **gesetzlich vorgeschriebenen Pflichtangaben** gemäß § 14 UStG für die Rechnungsstellung sowie technische Einstellungen.
+Diese Datei wird versioniert und enthält nicht-sensitive Einstellungen:
 
-### Enthält:
-- 🧾 Absenderdaten (Name, Adresse, Telefon, E-Mail)
-- 🏦 Bankverbindung (IBAN, BIC, Kontoinhaber)
-- ⚖️ Steuerliche Angaben (Steuernummer, Finanzamt, MwSt-Satz oder Kleinunternehmerregelung)
-- 📧 Optional: BCC-Adresse für Archivierung per Mail
+```yaml
+paths:
+  data_dir: data
+  templates_dir: vorlagen
+  image_dir: img
+  hours_dir: stunden
+  backup_dir: backup
 
-### Beispiel:
+pdf:
+  engine: weasyprint
+
+runtime:
+  locale: de_DE.UTF-8
+
+logging:
+  enabled: true
+  directory: logs
+  level: INFO
+```
+
+Wichtige Punkte:
+
+- `pdf.engine` ist aktuell fest auf `weasyprint` ausgelegt.
+- `logging.enabled: false` deaktiviert Logdateien.
+- `logging.directory` legt den Logordner fest.
+- Pfade können relativ zum Projektroot oder absolut angegeben werden.
+
+---
+
+## `.env`
+
+Die Datei `.env` enthält lokale SMTP-Zugangsdaten und wird nicht versioniert:
+
+```env
+MAIL_SERVER=smtp.example.com
+MAIL_PORT=587
+MAIL_USER=deine@email.de
+MAIL_PASS=dein_passwort
+```
+
+Diese Werte dürfen nicht veröffentlicht oder committed werden.
+
+---
+
+## `data/konfiguration.json`
+
+Diese Datei enthält die eigenen Rechnungs-, Bank- und Steuerdaten. Sie wird lokal genutzt und nicht versioniert.
+
+Beispiel:
+
 ```json
 {
   "absender": {
@@ -34,7 +77,7 @@ Diese Datei enthält alle **gesetzlich vorgeschriebenen Pflichtangaben** gemäß
     "bic": "SPKEXY12XXX"
   },
   "finanzen": {
-    "steuernummer": "12/345/67890",
+    "wirtschafts_id": "DE123456789-00001",
     "finanzamt": "Finanzamt Musterstadt",
     "kleinunternehmer": false,
     "mehrwertsteuer_prozent": 19
@@ -45,18 +88,16 @@ Diese Datei enthält alle **gesetzlich vorgeschriebenen Pflichtangaben** gemäß
 }
 ```
 
+Die W-IdNr. wird im Feld `finanzen.wirtschafts_id` gepflegt.
+
 ---
 
-## 🧾 `data/daten.json`
+## `data/daten.json`
 
-Diese Datei enthält alle Kunden und deren individuelle Abrechnungsdaten.
+Diese Datei enthält die Kundendaten und Abrechnungslogik je Kunde.
 
-### Enthält:
-- Kundenstammdaten (Name, Firma, Adresse, E-Mail)
-- Leistungsbeschreibung, Betrag, Abrechnungseinheit
-- Optionale Felder für Zyklus, Einmaligkeit, Archivpfad, Präfix etc.
+Beispiel:
 
-### Beispiel:
 ```json
 [
   {
@@ -68,23 +109,18 @@ Diese Datei enthält alle Kunden und deren individuelle Abrechnungsdaten.
     "ort": "Musterstadt",
     "webseite": "www.musterfirma.de",
     "rechnungsnummer": "MF",
-    "rechnungsdatum": "07.05.2025",
     "faelligkeit": "14",
-    "abrechnungszyklus": 6,
+    "abrechnungszyklus": 3,
     "letzte_rechnung": "2026-12",
     "hauptleistung": {
       "beschreibung": "Individuelle Beratung",
-      "einheit": "Stunde",
-      "betrag": "75,00"
+      "einheit": "Monat",
+      "betrag": "65,00"
     },
     "weitere_leistungen": [
       {
         "beschreibung": "Zusätzliche E-Mail-Adressen",
         "preis": "9,99"
-      },
-      {
-        "beschreibung": "Support inklusive",
-        "preis": "Inklusive"
       }
     ],
     "archiv_pfad": "C:/Users/DEINNAME/Desktop/test Archiv"
@@ -92,6 +128,30 @@ Diese Datei enthält alle Kunden und deren individuelle Abrechnungsdaten.
 ]
 ```
 
-📌 Hinweis: Du kannst neue Kunden auch interaktiv mit dem Tool `tools/kunden_anlegen.py` erstellen.
+Wichtige Felder:
 
-Weiter zu: [🧾 Rechnungsgenerierung](./Rechnungsgenerierung)
+- `abrechnungszyklus`: Abstand in Monaten, Standard ist `1`
+- `einmalig`: optional `true` für einmalige Rechnungen
+- `letzte_rechnung`: optionaler Endmonat im Format `YYYY-MM`
+- `archiv_pfad`: optionaler Speicherort für PDF-Kopien
+- `hauptleistung.einheit`: `Monat`, `Stunde` oder `pauschal`
+
+Neue Kunden können interaktiv mit `tools/kunden_anlegen.py` ergänzt werden.
+
+---
+
+## `data/verlauf-YYYY.json`
+
+Der Rechnungsverlauf wird automatisch pro Jahr gepflegt, z. B. `data/verlauf-2026.json`.
+
+Er dient dazu:
+
+- doppelte Rechnungen im gleichen Zeitraum zu vermeiden
+- einmalige Rechnungen nicht erneut zu erzeugen
+- Abrechnungszyklen nachvollziehbar zu halten
+
+Diese Datei wird lokal erzeugt und nicht versioniert.
+
+---
+
+Weiter zu [Rechnungsgenerierung](./Rechnungsgenerierung).
