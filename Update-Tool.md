@@ -1,35 +1,66 @@
-# 🔄 Update-Tool
+# Updates
 
-Das Update-Tool `tools/update_tool.py` prüft automatisch, ob eine neue Version auf GitHub verfügbar ist, und lädt diese bei Bedarf herunter und installiert sie.
-
----
-
-## 🚀 Funktionen
-
-- ✅ Vergleicht lokale Version (aus `version.py`) mit der aktuellsten GitHub-Release-Version
-- 🔽 Lädt das ZIP-Archiv vom Release herunter
-- ♻️ Entpackt und ersetzt nur relevante Dateien (z. B. `main.py`, `vorlagen/*.html`, `requirements.txt`)
-- 🛡️ Belässt persönliche Dateien wie `daten.json`, `stunden/`, `verlauf-*.json`, `environment.env` unangetastet
-- 📦 Automatische Versionserkennung und Konsolen-Feedback
+Das frühere Self-Update-Tool `tools/update_tool.py` wurde entfernt. Updates erfolgen jetzt bewusst über Git.
 
 ---
 
-## ▶️ Nutzung
+## Update per Git
+
+Im Projektverzeichnis:
 
 ```bash
-python tools/update_tool.py
+git pull
 ```
 
-> Eine Internetverbindung ist erforderlich.
+Danach Abhängigkeiten prüfen bzw. aktualisieren:
+
+```bash
+source .venv/bin/activate
+python -m pip install -r install/requirements.txt
+```
+
+Unter Windows entsprechend in PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r install\requirements.txt
+```
 
 ---
 
-## ⚠️ Hinweise
+## Nach dem Update prüfen
 
-- Persönliche oder sensible Dateien werden **nicht** überschrieben.
-- Templates (`mail_template.html`, `rechnung_template.html`) werden **nur ersetzt**, wenn du es bestätigst.
-- Bei lokalen Änderungen an z. B. `main.py` solltest du vor dem Update ein Backup erstellen.
+```bash
+python tools/check_setup.py
+python -m pytest
+```
+
+Wenn sich Python-Abhängigkeiten geändert haben, sollte zusätzlich geprüft werden:
+
+```bash
+python -m flake8 src tools tests --jobs 1
+```
 
 ---
 
-Weiter zu: [🗂️ Archivierung von Rechnungen](./Archivierung)
+## Lokale Daten
+
+Folgende lokale Daten werden nicht versioniert und sollten durch `git pull` nicht überschrieben werden:
+
+- `.env`
+- `data/`
+- `stunden/`
+- `logs/`
+- generierte PDFs
+- lokale Archive
+
+Vor größeren Updates ist trotzdem ein Backup der lokalen Daten sinnvoll.
+
+---
+
+## Releases
+
+GitHub stellt automatisch Quellcode-Archive pro Release bereit. Ein separates lokales Release-ZIP-Skript wird aktuell nicht gepflegt.
+
+---
+
+Weiter zu [Archivierung](./Archivierung).
