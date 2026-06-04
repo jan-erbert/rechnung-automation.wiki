@@ -1,45 +1,57 @@
-# 🗂️ Archivierung von Rechnungen
+# Archivierung von Rechnungen
 
-Zusätzlich zum Mailversand kann jede generierte Rechnung automatisch lokal archiviert werden.
+Neben dem Mailversand kann jede erzeugte PDF-Rechnung lokal archiviert werden.
 
 ---
 
-## 📁 Speicherort festlegen
+## Archivpfad je Kunde
 
-Der Speicherort für die Archivierung wird **kundenspezifisch** in `data/daten.json` angegeben – im Feld `archiv_pfad`.
+Der Archivpfad wird in `data/daten.json` pro Kundeneintrag gesetzt:
 
-### Beispiel:
 ```json
-"archiv_pfad": "C:/Users/DEINNAME/Desktop/Archiv/"
+"archiv_pfad": "C:/Users/DEINNAME/Desktop/Rechnungsarchiv"
 ```
 
-Wenn dieses Feld vorhanden ist, wird die generierte PDF zusätzlich an diesem Pfad gespeichert. Falls der Ordner nicht existiert, wird er **nicht** automatisch angelegt.
+Unter Linux kann entsprechend ein Linux-Pfad verwendet werden:
+
+```json
+"archiv_pfad": "/home/user/rechnungsarchiv"
+```
+
+Wenn der Ordner noch nicht existiert, wird er beim Archivieren angelegt.
 
 ---
 
-## 📝 Dateiname der Rechnung
+## Dateiname
+
+Der PDF-Anhang und die archivierte Datei verwenden einen aussagekräftigen Namen:
 
 ```text
-Rechnung_firmenname_YYYY_MM.pdf
+Rechnung_firmenname_MM-YYYY.pdf
 ```
 
-- Der **Firmenname** wird dabei kleingeschrieben und Leerzeichen durch Unterstriche ersetzt.
-- Das **Datum** ergibt sich aus dem Rechnungsmonat.
-- Die **Dateiendung** ist immer `.pdf`.
-
-### Beispielausgabe:
-```text
-Rechnung_musterfirma_2025_05.pdf
-```
+Der Firmenname wird kleingeschrieben und Leerzeichen werden durch Unterstriche ersetzt.
 
 ---
 
-## 💡 Hinweise
+## Wann wird archiviert?
 
-- Archivierte PDFs sind identisch mit den versendeten Versionen.
-- Ideal für lokale Ablage, Backup oder Weiterverarbeitung.
-- Der Speicherort ist pro Kunde definierbar – für maximale Flexibilität.
+Archiviert wird nur, wenn:
+
+- eine Rechnung tatsächlich erzeugt wurde
+- der Mailversand erfolgreich abgeschlossen wurde
+- im Kundeneintrag `archiv_pfad` gesetzt ist
+
+Wenn kein Archivpfad gesetzt ist, wird keine lokale Kopie geschrieben.
 
 ---
 
-Weiter zu: [🧯 Fehlerbehandlung](./Fehlerbehandlung)
+## Hinweise
+
+- Archivierte PDFs sind identisch mit dem Mailanhang.
+- Archivpfade sind lokale Daten und gehören nicht ins Repository.
+- Fehler beim Archivieren werden geloggt und brechen den gesamten Lauf nicht zwingend ab.
+
+---
+
+Weiter zu [Fehlerbehandlung](./Fehlerbehandlung).
