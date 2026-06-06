@@ -41,7 +41,7 @@ sample/rechnung_template.sample.html
 - Leistungsübersicht
 - Netto-/Steuer-/Bruttobeträge
 - Hinweis zur Kleinunternehmerregelung, falls aktiv
-- Fußbereich mit Unternehmensdaten, Bankdaten und W-IdNr.
+- Fußbereich mit Unternehmensdaten, Bankdaten und gewählter Steuernummer oder USt-IdNr.
 
 ---
 
@@ -73,7 +73,7 @@ Wichtige Platzhalter in der Vorlage:
 | `{{ brutto_betrag }}` | Gesamtbetrag |
 | `{{ absender }}` | eigene Absenderdaten |
 | `{{ bank }}` | Bankdaten |
-| `{{ finanzen }}` | Steuerdaten inklusive `wirtschafts_id` |
+| `{{ finanzen }}` | Steuerdaten inklusive Steuernummer oder USt-IdNr. |
 
 ---
 
