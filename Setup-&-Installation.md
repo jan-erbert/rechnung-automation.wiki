@@ -38,7 +38,7 @@ Das Skript:
 - installiert die Runtime-Abhängigkeiten aus `install/requirements.txt`
 - erstellt `.env`, falls noch nicht vorhanden
 - erstellt `data/konfiguration.json`, falls noch nicht vorhanden
-- fragt die eigenen Rechnungsdaten inklusive W-IdNr. ab
+- fragt die eigenen Rechnungsdaten inklusive Steuernummer oder USt-IdNr. ab
 - erstellt eine Desktop-Verknüpfung auf `rechnung_generieren.ps1`
 
 Gestartet wird später mit:
@@ -63,7 +63,7 @@ Das Skript:
 - installiert die Runtime-Abhängigkeiten aus `install/requirements.txt`
 - erstellt `.env`, falls noch nicht vorhanden
 - erstellt `data/konfiguration.json`, falls noch nicht vorhanden
-- fragt die eigenen Rechnungsdaten inklusive W-IdNr. ab
+- fragt die eigenen Rechnungsdaten inklusive Steuernummer oder USt-IdNr. ab
 - bereitet den Shell-Start vor
 
 Gestartet wird später mit:
