@@ -77,7 +77,8 @@ Beispiel:
     "bic": "SPKEXY12XXX"
   },
   "finanzen": {
-    "wirtschafts_id": "DE123456789-00001",
+    "steuer_id_typ": "steuernummer",
+    "steuernummer": "12/345/67890",
     "finanzamt": "Finanzamt Musterstadt",
     "kleinunternehmer": false,
     "mehrwertsteuer_prozent": 19
@@ -88,7 +89,21 @@ Beispiel:
 }
 ```
 
-Die W-IdNr. wird im Feld `finanzen.wirtschafts_id` gepflegt.
+Für Rechnungen muss entweder die Steuernummer oder die USt-IdNr. konfiguriert werden. Der Installer fragt ab, welche Variante verwendet werden soll:
+
+```json
+"steuer_id_typ": "steuernummer",
+"steuernummer": "12/345/67890"
+```
+
+Alternativ:
+
+```json
+"steuer_id_typ": "ust_id",
+"ust_id": "DE123456789"
+```
+
+Der Wert von `steuer_id_typ` entscheidet, welche Nummer im Rechnungsfuß angezeigt wird.
 
 ---
 
